@@ -2,11 +2,15 @@
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.parse import quote
 
+from .directories import statement_path
 from .fetch import normalize_pid
+from .layout import Layout, render
 from .process import warn
 
 
@@ -124,7 +128,7 @@ def _properties(old, p, is_note, report):
     return "---\n" + "\n".join(lines) + "\n---\n\n"
 
 
-def _document(path, p, is_note, report):
+def _document(path, p, is_note, report, other, initial):
     old = path.read_text(encoding="utf-8") if path.exists() else ""
     properties, body = "", old
     if old.startswith("---\n"):
@@ -134,14 +138,16 @@ def _document(path, p, is_note, report):
         properties = match[1]
         body = old[match.end():].lstrip("\n")
 
-    if is_note:
-        target, label = p["pid"] + ".md", "题目"
-    else:
-        target, label = "note.md", "笔记"
+    if not is_note:
         body = _refresh(path, body, p, report)
-
-    if not re.search(r"\]\((?:\./)?" + re.escape(target) + r"\)", body):
-        body = (body.rstrip("\n") + "\n\n" if body else "") + f"[{label}]({target})\n"
+    if not path.exists() and initial:
+        body = (body + "\n\n" if body else "") + initial
+    if other is not None:
+        label = "题目" if is_note else "笔记"
+        relative = Path(os.path.relpath(other, path.parent)).as_posix()
+        target = quote(relative, safe="/", encoding="utf-8") if re.search(r"[\s()#%?\[\]]", relative) else relative
+        if not re.search(r"\]\((?:\./)?" + re.escape(target) + r"\)", body):
+            body = (body.rstrip("\n") + "\n\n" if body else "") + f"[{label}]({target})\n"
     text = _properties(properties, p, is_note, report) + body
     return text if text != old else None
 
@@ -161,14 +167,13 @@ def write_text(path, text):
         tmp.unlink(missing_ok=True)
 
 
-def _save_samples(folder, samples, report):
+def _save_samples(target, samples, report):
     if not samples:
         report("官网未提供样例")
         return
-    target = folder / "test"
     if target.is_symlink():
         raise ValueError(f"跳过符号链接 {target}")
-    target.mkdir(exist_ok=True)
+    target.mkdir(parents=True, exist_ok=True)
     for i, pair in enumerate(samples, 1):
         files = [(target / f"{i}.{ext}", text.encode("utf-8"))
                  for ext, text in zip(("in", "out"), pair)]
@@ -183,25 +188,71 @@ def _save_samples(folder, samples, report):
                     f.write(data)
 
 
-def generate(root: Path, p, *, samples=False, report=warn):
+def _check_target(folder, relative, directory=False):
+    path = folder
+    for part in relative.parts:
+        path = path / part
+        if path.is_symlink():
+            raise ValueError(f"跳过符号链接 {path}")
+        if path.exists():
+            if directory or path != folder / relative:
+                if not path.is_dir():
+                    raise ValueError(f"{path} 不是目录")
+            elif not path.is_file():
+                raise ValueError(f"{path} 不是普通文件")
+
+
+def generate(root: Path, p, *, samples=False, report=warn, layout=None):
     pid = p["pid"]
     if pid != normalize_pid(pid):
         raise ValueError("题号未规范化")
     folder = root / pid
-    problem, note, cpp = folder / (pid + ".md"), folder / "note.md", folder / "main.cpp"
-    for path in (folder, problem, note, cpp):
-        if path.is_symlink():
-            raise ValueError(f"跳过符号链接 {path}")
-    for path in (problem, note, cpp):
-        if path.exists() and not path.is_file():
-            raise ValueError(f"{path} 不是普通文件")
-    problem_text = _document(problem, p, False, report)
-    note_text = _document(note, p, True, report)
-    folder.mkdir(parents=True, exist_ok=True)
-    if not cpp.exists():
-        cpp.touch(exist_ok=False)
-    write_text(problem, problem_text)
-    write_text(note, note_text)
+    if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+        raise ValueError(f"题目路径不是普通目录：{folder}")
+    layout = layout or Layout()
+    paths, dirs, extras = layout.plan(pid)
+    for role, relative in paths.items():
+        if role != "samples" or samples:
+            _check_target(folder, relative, directory=role == "samples")
+    for relative in dirs:
+        _check_target(folder, relative, directory=True)
+    for relative, _ in extras:
+        _check_target(folder, relative)
+
+    problem = folder / paths["statement"]
+    note = folder / paths["note"] if "note" in paths else None
+    existing = statement_path(folder, pid)
+    if existing != problem and (existing.exists() or existing.is_symlink()):
+        raise ValueError(f"已有题面 {existing} 与配置不符，请使用原布局更新")
+    if existing != problem and problem.exists():
+        raise ValueError(f"无法确认自定义题面，保留已有文件 {problem}")
+    if note and note != folder / "note.md" and note.exists():
+        if not re.match(r"^---\n(?:.*\n)*?title: " + re.escape(pid) + r"\n", note.read_text(encoding="utf-8")):
+            raise ValueError(f"无法确认自定义笔记，保留已有文件 {note}")
+    values = {"pid": pid, "name": p["name"], "difficulty": p["difficultyName"] or "",
+              "tags": "、".join(p["algorithmTags"]), "url": f"https://www.luogu.com.cn/problem/{pid}",
+              "solution_url": solution_url(pid)}
+
+    def initial(role):
+        return render(layout.templates.get(role, ""), values)
+
+    documents = {problem: _document(problem, p, False, report, note, initial("statement"))}
+    if note:
+        documents[note] = _document(note, p, True, report, problem, initial("note"))
+    new_files = {folder / path: render(text, values) for path, text in extras}
+    if "source" in paths:
+        new_files[folder / paths["source"]] = initial("source")
+
+    for directory in dirs:
+        (folder / directory).mkdir(parents=True, exist_ok=True)
+    for path, text in documents.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_text(path, text)
+    for path, text in new_files.items():
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("x", encoding="utf-8") as stream:
+                stream.write(text)
     if samples:
-        _save_samples(folder, p["samples"], report)
+        _save_samples(folder / paths["samples"], p["samples"], report)
     return folder
