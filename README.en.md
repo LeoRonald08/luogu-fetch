@@ -8,7 +8,7 @@ Fetch individual problems, batches of problems, and official training lists from
 
 ## Quick start
 
-Use Python 3.9 or later. Only the standard library is required. Downloads need internet access. Cloning the private repository requires Git and repository access. If you already have the source, start in the tool root, `luogu-fetch/`.
+Use Python 3.9 or later. Only the standard library is required. Downloads need internet access. Cloning the repository requires Git. If you already have the source, start in the tool root, `luogu-fetch/`.
 
 ### macOS / Linux
 
@@ -49,7 +49,7 @@ The tool root contains `default.json` and the script directory `Luogu/`. The wor
 
 ```json
 {
-  "workspace": "~/Developer/learning/algorithms/Luogu"
+  "workspace": "~/practice/Luogu"
 }
 ```
 

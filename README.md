@@ -8,7 +8,7 @@
 
 ## 快速开始
 
-需要 Python 3.9 或更高版本，仅使用标准库。下载题目需要联网。克隆私有仓库需要 Git 和仓库访问权限。已有源码时直接进入工具根目录 `luogu-fetch/`。
+需要 Python 3.9 或更高版本，仅使用标准库。下载题目需要联网。克隆仓库需要 Git。已有源码时直接进入工具根目录 `luogu-fetch/`。
 
 ### macOS / Linux
 
@@ -49,7 +49,7 @@ Windows 示例假设已安装 `py` 启动器，尚未经 Windows 实机验证。
 
 ```json
 {
-  "workspace": "~/Developer/learning/algorithms/Luogu"
+  "workspace": "~/practice/Luogu"
 }
 ```
 

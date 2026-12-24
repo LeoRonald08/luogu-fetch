@@ -104,7 +104,7 @@ For example, put the following in `luogu.json` at the tool root. If the file exi
 
 ```json
 {
-  "workspace": "~/Developer/learning/algorithms/Luogu"
+  "workspace": "~/practice/Luogu"
 }
 ```
 
