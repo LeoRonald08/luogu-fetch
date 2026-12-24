@@ -145,6 +145,23 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(self.index.read_bytes().startswith(header.encode()))
         self.invoke("--check-list")
 
+    def test_windows_relative_workspace_survives_config_migration(self):
+        self.configure(workspace=r"..\练习 库\Luogu")
+        self.invoke("1002")
+        root = self.root / "Luogu"
+        self.assertTrue((root / "P1002/P1002.md").is_file())
+        self.assertTrue((root / "Lists.md").is_file())
+        self.invoke("--check-list", "-w", root)
+        self.assertEqual(set(self.tool.parent.iterdir()), {self.config, self.tool})
+
+    @unittest.skipIf(os.name == "nt", "本机可使用 Windows 绝对路径")
+    def test_windows_absolute_workspace_not_rebased_on_posix(self):
+        for value in (r"C:\data\Luogu", r"\\server\share\Luogu", r"\data\Luogu"):
+            with self.subTest(value=value):
+                self.configure(workspace=value)
+                with self.assertRaises(ValueError):
+                    settings(self.tool)
+
     def test_windows_input(self):
         entry = r'P1002 -w "C:\My Problems\洛谷" -d D:\练习 -c "\\host\share\a b.json"'
         self.assertEqual(luogu.split_entry(entry), [

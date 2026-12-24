@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Optional
 
 from .paths import absolute, check_name
@@ -126,6 +126,9 @@ def settings(tool: Path, config=None, workspace=None, *, maintenance=False):
         elif not isinstance(location, str) or not location.strip():
             raise ValueError("workspace 须为非空目录路径或 null")
         else:
+            # 仅转换配置中的相对路径。盘符、UNC 和根路径交给本机规则校验。
+            if not PureWindowsPath(location).anchor:
+                location = location.replace("\\", "/")
             root = absolute(Path(location), base)
     if root.exists() and not root.is_dir():
         raise ValueError(f"题库路径不是目录：{root}")
