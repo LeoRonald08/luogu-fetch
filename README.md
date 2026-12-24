@@ -7,7 +7,7 @@
 需要 Python 3.9 或更高版本，仅使用标准库。下载题目时需要联网。
 
 ```bash
-git clone --branch feature/configurable-templates https://github.com/LeoRonald08/luogu-fetch.git
+git clone https://github.com/LeoRonald08/luogu-fetch.git
 cd luogu-fetch
 python3 Luogu/luogu.py --help
 python3 Luogu/luogu.py P1001 -t

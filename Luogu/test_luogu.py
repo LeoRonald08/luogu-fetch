@@ -40,7 +40,8 @@ class LuoguTest(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name).resolve()
+        self.root = Path(temp.name).resolve() / "Luogu"
+        self.root.mkdir()
         self.problem = process(fixture(), CONFIG, TAGS)
         self.folder = self.root / "P1002"
         self.md = self.folder / "P1002.md"
@@ -132,7 +133,8 @@ class LuoguTest(unittest.TestCase):
 
     def test_custom_directory(self):
         dest = self.root / "专题" / "动态规划 1"
-        with patch("sys.argv", ["luogu.py", "P1002", "-d", str(dest), "P1003"]), \
+        with patch("luogu.ROOT", self.root.parent / "tool"), \
+                patch("sys.argv", ["luogu.py", "P1002", "-d", str(dest), "P1003"]), \
                 patch.object(Client, "problem", side_effect=[fixture(), dict(fixture(), pid="P1003")]), \
                 patch.object(Client, "metadata", side_effect=[CONFIG, TAGS] * 2):
             self.assertEqual(main(), 0)
@@ -180,7 +182,8 @@ class LuoguTest(unittest.TestCase):
                 process(data, CONFIG, TAGS)
 
     def test_batch_continues_after_failure(self):
-        with patch("sys.argv", ["luogu.py", "-d", str(self.root), "P1", "1002"]), \
+        with patch("luogu.ROOT", self.root.parent / "tool"), \
+                patch("sys.argv", ["luogu.py", "-d", str(self.root), "P1", "1002"]), \
                 patch.object(Client, "problem", side_effect=[OSError("失败"), fixture()]), \
                 patch.object(Client, "metadata", side_effect=[CONFIG, TAGS]), \
                 redirect_stderr(StringIO()):
