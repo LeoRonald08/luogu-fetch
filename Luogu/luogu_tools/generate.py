@@ -11,6 +11,7 @@ from urllib.parse import quote
 from .directories import statement_path
 from .fetch import normalize_pid
 from .layout import Layout, render
+from .paths import check_name, is_link
 from .process import warn
 
 
@@ -129,7 +130,10 @@ def _properties(old, p, is_note, report):
 
 
 def _document(path, p, is_note, report, other, initial):
-    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    raw = path.read_bytes().decode("utf-8") if path.exists() else ""
+    bom = "\ufeff" if raw.startswith("\ufeff") else ""
+    crlf = "\r\n" in raw
+    old = raw[len(bom):].replace("\r\n", "\n")
     properties, body = "", old
     if old.startswith("---\n"):
         match = re.match(r"---\n(.*?)^---[ \t]*(?:\n|$)", old, re.M | re.S)
@@ -149,13 +153,15 @@ def _document(path, p, is_note, report, other, initial):
         if not re.search(r"\]\((?:\./)?" + re.escape(target) + r"\)", body):
             body = (body.rstrip("\n") + "\n\n" if body else "") + f"[{label}]({target})\n"
     text = _properties(properties, p, is_note, report) + body
-    return text if text != old else None
+    if text == old:
+        return None
+    return bom + (text.replace("\n", "\r\n") if crlf else text)
 
 
 def write_text(path, text):
     if text is None:
         return
-    f = NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False)
+    f = NamedTemporaryFile("w", encoding="utf-8", newline="", dir=path.parent, delete=False)
     tmp = Path(f.name)
     try:
         with f:
@@ -171,14 +177,14 @@ def _save_samples(target, samples, report):
     if not samples:
         report("官网未提供样例")
         return
-    if target.is_symlink():
+    if is_link(target):
         raise ValueError(f"跳过符号链接 {target}")
     target.mkdir(parents=True, exist_ok=True)
     for i, pair in enumerate(samples, 1):
         files = [(target / f"{i}.{ext}", text.encode("utf-8"))
                  for ext, text in zip(("in", "out"), pair)]
         # 任一侧被手动改过时，整组保留，避免将不同来源的输入和输出配对。
-        if any(path.is_symlink() or (path.exists() and (not path.is_file() or path.read_bytes() != data))
+        if any(is_link(path) or (path.exists() and (not path.is_file() or path.read_bytes() != data))
                for path, data in files):
             report(f"样例 #{i} 与本地文件冲突，已保留原文件")
             continue
@@ -192,7 +198,7 @@ def _check_target(folder, relative, directory=False):
     path = folder
     for part in relative.parts:
         path = path / part
-        if path.is_symlink():
+        if is_link(path):
             raise ValueError(f"跳过符号链接 {path}")
         if path.exists():
             if directory or path != folder / relative:
@@ -206,8 +212,9 @@ def generate(root: Path, p, *, samples=False, report=warn, layout=None):
     pid = p["pid"]
     if pid != normalize_pid(pid):
         raise ValueError("题号未规范化")
+    check_name(pid)
     folder = root / pid
-    if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
+    if is_link(folder) or (folder.exists() and not folder.is_dir()):
         raise ValueError(f"题目路径不是普通目录：{folder}")
     layout = layout or Layout()
     paths, dirs, extras = layout.plan(pid)
@@ -222,12 +229,12 @@ def generate(root: Path, p, *, samples=False, report=warn, layout=None):
     problem = folder / paths["statement"]
     note = folder / paths["note"] if "note" in paths else None
     existing = statement_path(folder, pid)
-    if existing != problem and (existing.exists() or existing.is_symlink()):
+    if existing != problem and (existing.exists() or is_link(existing)):
         raise ValueError(f"已有题面 {existing} 与配置不符，请使用原布局更新")
     if existing != problem and problem.exists():
         raise ValueError(f"无法确认自定义题面，保留已有文件 {problem}")
     if note and note != folder / "note.md" and note.exists():
-        if not re.match(r"^---\n(?:.*\n)*?title: " + re.escape(pid) + r"\n", note.read_text(encoding="utf-8")):
+        if not re.match(r"^---\n(?:.*\n)*?title: " + re.escape(pid) + r"\n", note.read_text(encoding="utf-8-sig")):
             raise ValueError(f"无法确认自定义笔记，保留已有文件 {note}")
     values = {"pid": pid, "name": p["name"], "difficulty": p["difficultyName"] or "",
               "tags": "、".join(p["algorithmTags"]), "url": f"https://www.luogu.com.cn/problem/{pid}",
@@ -251,7 +258,7 @@ def generate(root: Path, p, *, samples=False, report=warn, layout=None):
     for path, text in new_files.items():
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("x", encoding="utf-8") as stream:
+            with path.open("x", encoding="utf-8", newline="") as stream:
                 stream.write(text)
     if samples:
         _save_samples(folder / paths["samples"], p["samples"], report)

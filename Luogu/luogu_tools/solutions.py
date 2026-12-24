@@ -7,6 +7,7 @@ from collections import Counter
 
 from .directories import index_folders, statement_path
 from .fetch import normalize_pid
+from .paths import is_link
 from .generate import MARKER, digest, problem_links, solution_url, write_text
 
 
@@ -79,7 +80,7 @@ def with_solution_link(text, pid):
 
 
 def add_solution_links(root):
-    if root.is_symlink() or not root.is_dir():
+    if is_link(root) or not root.is_dir():
         raise ValueError(f"请选择真实的题库目录，{root}")
     counts = Counter()
     for pid, folders in sorted(index_folders(root).items()):

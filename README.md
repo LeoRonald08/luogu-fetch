@@ -13,7 +13,7 @@ python3 Luogu/luogu.py --help
 python3 Luogu/luogu.py P1001 -t
 ```
 
-首次获取后，打开 `Luogu/P1001/P1001.md` 阅读题面，在 `note.md` 记录思路，在 `main.cpp` 编写代码。官网样例保存在 `test/`。
+按默认配置首次获取后，打开 `Luogu/P1001/P1001.md` 阅读题面，在 `note.md` 记录思路，在 `main.cpp` 编写代码。官网样例保存在 `test/`。
 
 | 操作 | 命令 |
 |---|---|
@@ -26,6 +26,28 @@ python3 Luogu/luogu.py P1001 -t
 同一道题在不同题单中通过相对软链接共享文件。脚本默认跳过已有题目，更新时会保留源码和笔记。生成的题目目录和 `Luogu/Lists.md` 默认由 Git 忽略。用 `-d` 指定其他目录时，请自行确认该目录的 Git 忽略规则。
 
 [完整使用说明](docs/洛谷题目获取脚本使用说明.md) · [洛谷练习区约定](Luogu/AGENTS.md)
+
+## 工具和题库分开放置
+
+工具可以放在任意目录，保留 `Luogu/luogu.py` 和同级 `luogu_tools/`。无需往题库复制脚本。将以下字段加入工具仓库根目录的 `luogu.json`，路径指向存放 `Lists.md` 的目录。
+
+```json
+{
+  "workspace": "~/Developer/learning/algorithms/Luogu"
+}
+```
+
+保存后，题目、官方专题、查重、软链接和索引维护都会使用该题库。旧文件不会自动搬移。切换后先运行 `--check-list` 核对路径。没有配置时仍用脚本所在的 `Luogu/`。
+
+```bash
+python3 Luogu/luogu.py --check-list
+python3 Luogu/luogu.py P1002 -t
+python3 Luogu/luogu.py -w "/path/to/another/Luogu" --check-list
+```
+
+Windows 可使用 `py -3 Luogu/luogu.py -w "D:/算法练习/Luogu" --check-list`。JSON 路径推荐使用 `/`。外部题库使用自己的 Git 忽略规则。
+
+`-w` 临时切换题库根目录。`-d` 仅指定本次输出父目录，在题库外使用时不更新当前题库索引。命令行相对路径基于当前目录，配置内的相对题库路径基于该配置文件所在目录。
 
 ## 自定义目录和模板
 

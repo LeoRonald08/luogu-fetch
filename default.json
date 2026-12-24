@@ -1,4 +1,5 @@
 {
+  "workspace": null,
   "statement": "{{pid}}.md",
   "note": "note.md",
   "source": "main.cpp",

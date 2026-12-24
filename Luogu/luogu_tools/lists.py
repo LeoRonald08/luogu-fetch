@@ -172,7 +172,8 @@ def sync_list(root: Path, client, *, check=False, recent=None):
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError("Lists.md 必须是普通文件")
     original = path.read_bytes() if path.exists() else None
-    text = original.decode("utf-8") if original is not None else TEMPLATE
+    bom = "\ufeff" if original and original.startswith(b"\xef\xbb\xbf") else ""
+    text = original.decode("utf-8-sig") if original is not None else TEMPLATE
     lines, rows, end = _parse(text)
     _git_context(root)
     folders = dict(_problem_folders(root))
@@ -268,7 +269,7 @@ def sync_list(root: Path, client, *, check=False, recent=None):
     if changed and not check:
         if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
             raise ValueError("运行期间 Lists.md 被修改，请重新同步")
-        write_text(path, updated)
+        write_text(path, bom + updated)
 
     for message in issues:
         print(message, file=sys.stderr)
