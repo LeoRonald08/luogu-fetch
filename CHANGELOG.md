@@ -2,7 +2,7 @@
 
 简体中文 · [English](CHANGELOG.en.md) · [项目首页](README.md) · [使用说明](docs/洛谷题目获取脚本使用说明.md)
 
-## 未发布
+## [v0.1.1](https://github.com/LeoRonald08/luogu-fetch/releases/tag/v0.1.1) · 2026-12-24
 
 - 补充在 VS Code 中预览题面、编辑笔记和打开题解的操作步骤。使用说明改用标准 Markdown 引用。题面、索引和个人配置格式保持不变。
 

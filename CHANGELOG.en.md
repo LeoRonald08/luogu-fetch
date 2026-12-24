@@ -2,7 +2,7 @@
 
 [简体中文](CHANGELOG.md) · English · [Project home](README.en.md) · [User guide](docs/usage.en.md)
 
-## Unreleased
+## [v0.1.1](https://github.com/LeoRonald08/luogu-fetch/releases/tag/v0.1.1) · 2026-12-24
 
 - Documented how to preview statements, edit notes, and open solutions in VS Code. The guide now uses standard Markdown blockquotes. Statement, index, and configuration formats are unchanged.
 
