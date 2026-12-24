@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
-from .directories import index_folders
+from .directories import index_folders, statement_path
 from .fetch import normalize_pid
 from .generate import write_text
 from .process import resolve_metadata
@@ -198,7 +198,11 @@ def sync_list(root: Path, client, *, check=False, recent=None):
         if not matches:
             issue("失效链接", f"{pid} 找不到真实目录，保留原记录")
             continue
-        md = matches[0] / f"{pid}.md"
+        try:
+            md = statement_path(matches[0], pid)
+        except (ValueError, OSError) as exc:
+            issue("题面异常", f"{pid} {exc}")
+            continue
         if md.is_symlink() or not md.is_file():
             issue("失效链接" if indices else "题面异常", f"{pid} 缺少常规题面文件 {md}")
             continue

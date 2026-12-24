@@ -16,7 +16,8 @@ class ListTest(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name).resolve()
+        self.root = Path(temp.name).resolve() / "Luogu"
+        self.root.mkdir()
         self.path = self.root / "Lists.md"
 
     def run_cli(self, *args, fail=()):

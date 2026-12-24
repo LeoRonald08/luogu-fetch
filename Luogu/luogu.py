@@ -16,6 +16,7 @@ from luogu_tools.directories import (
 from luogu_tools.fetch import Client, normalize_pid
 from luogu_tools.generate import generate
 from luogu_tools.lists import sync_list
+from luogu_tools.layout import load_layout
 from luogu_tools.process import process
 from luogu_tools.solutions import add_solution_links, open_solution
 
@@ -25,11 +26,12 @@ ERRORS = (OSError, ValueError, KeyError, TypeError)
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(
-        description="获取洛谷题面、笔记和空白 main.cpp。单题默认跳过已有题目，题单为跨目录的已有题目创建相对软链接。",
+        description="按默认或自定义模板生成洛谷练习目录。单题默认跳过已有题目，题单为跨目录的已有题目创建相对软链接。",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""示例
   python3 Luogu/luogu.py P1002，1003 -d "Luogu/练习 1"
   python3 Luogu/luogu.py https://www.luogu.com.cn/problem/P1001 -u -t
+  python3 Luogu/luogu.py P1002 -c default.json -t
   python3 Luogu/luogu.py --list
   python3 Luogu/luogu.py -f 100 -t
   python3 Luogu/luogu.py https://www.luogu.com.cn/training/207
@@ -44,6 +46,8 @@ def parse_args(argv):
     parser.add_argument("pids", nargs="*", metavar="题号", help="题号、题目或官方题单链接，支持空格和中英文逗号")
     parser.add_argument("-d", "--dir", type=Path, metavar="父目录",
                         help="指定题目文件夹的父目录，相对路径从当前工作目录计算")
+    parser.add_argument("-c", "--config", type=Path, metavar="JSON",
+                        help="指定布局与模板配置，默认查找仓库根目录的 luogu.json")
     parser.add_argument("-u", "--update", action="store_true", help="原地更新已有题目，保留人工修改")
     parser.add_argument("-t", "--test", action="store_true", help="将官网样例另存为 test/1.in、1.out 等")
     parser.add_argument("-f", "--training", action="append", default=[], metavar="题单",
@@ -66,6 +70,8 @@ def parse_args(argv):
         except ValueError as exc:
             parser.error(str(exc))
     args.pids = [v for item in args.pids for v in re.split(r"[,，\s]+", item) if v]
+    if args.config and (args.list or args.sync_list or args.check_list or args.solution or args.add_solution_links):
+        parser.error("-c 仅用于获取或更新题目")
     if args.list or args.sync_list or args.check_list:
         if args.pids or args.training or args.update or args.test or args.dir:
             parser.error("--list、--sync-list 和 --check-list 均须单独使用")
@@ -116,6 +122,8 @@ def jobs(client, args, directory, counts):
 
 
 def run(client, args):
+    default = ROOT.parent / "luogu.json"
+    layout = load_layout(args.config or (default if default.exists() else None))
     directory = args.dir.resolve() if args.dir else ROOT
     # 工作区内跨专题查重，外部自定义目录作为独立练习区。
     index = index_folders(ROOT if ROOT in directory.parents else directory)
@@ -142,7 +150,7 @@ def run(client, args):
             issues = []
             raw = client.problem(pid)
             problem = process(raw, client.metadata("config"), client.metadata("tags"), issues.append)
-            folder = generate(parent, problem, samples=args.test, report=issues.append)
+            folder = generate(parent, problem, samples=args.test, report=issues.append, layout=layout)
             fetched[pid] = ("、".join(problem["algorithmTags"]), problem["difficultyName"] or "")
             if folder not in index[pid]:
                 index[pid].append(folder)

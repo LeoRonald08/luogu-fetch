@@ -5,7 +5,7 @@ import sys
 import webbrowser
 from collections import Counter
 
-from .directories import index_folders
+from .directories import index_folders, statement_path
 from .fetch import normalize_pid
 from .generate import MARKER, digest, problem_links, solution_url, write_text
 
@@ -30,7 +30,7 @@ def _body_start(text):
 
 def _statement_file(folder, pid):
     """兼容无扩展名和题面文件名拼错的旧目录，正文题号另行核对。"""
-    standard = folder / f"{pid}.md"
+    standard = statement_path(folder, pid)
     if standard.is_symlink():
         raise ValueError("题面是软链接，已跳过")
     if standard.is_file():

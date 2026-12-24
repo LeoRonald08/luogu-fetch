@@ -28,6 +28,32 @@ def chapter_dir(root, name):
     return path
 
 
+def _fail(exc):
+    raise exc
+
+
+def statement_path(folder, pid):
+    """兼容同一题库混用默认布局与多种自定义布局，维护命令无需原配置。"""
+    standard = folder / f"{pid}.md"
+    if standard.is_symlink() or standard.exists() or not folder.is_dir():
+        return standard
+    matches = []
+    for parent, dirs, files in os.walk(folder, onerror=_fail):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d != "__pycache__"
+                   and not (Path(parent) / d).is_symlink()]
+        for name in files:
+            path = Path(parent) / name
+            if not name.endswith(".md") or path.is_symlink() or not path.is_file():
+                continue
+            data = path.read_bytes()
+            if (b"<!-- luogu:" in data and
+                    re.search(rb"^title:[ \t]*" + re.escape(pid.encode()) + rb"[ \t]*\r?$", data, re.M)):
+                matches.append(path)
+    if len(matches) > 1:
+        raise ValueError(f"{pid} 存在多个带校验标记的题面，请核对 {folder}")
+    return matches[0] if matches else standard
+
+
 def index_folders(root: Path):
     index = defaultdict(list)
     if not root.exists():
@@ -35,16 +61,22 @@ def index_folders(root: Path):
     if not root.is_dir():
         raise ValueError(f"{root} 不是目录")
 
-    def fail(exc):
-        raise exc
-
-    for parent, dirs, _ in os.walk(root, onerror=fail):
+    for parent, dirs, _ in os.walk(root, onerror=_fail):
         # os.walk 即使不跟随软链接，仍会把指向目录的链接列入 dirs。
         dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d != "__pycache__"
                          and not (Path(parent) / d).is_symlink())
-        for name in dirs:
+        for name in dirs.copy():
             if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name) and any(c.isdigit() for c in name):
-                index[name].append(Path(parent) / name)
+                folder = Path(parent) / name
+                index[name].append(folder)
+                # 题目内部的 cpp17、test1 等自定义子目录不参与题号扫描。
+                try:
+                    found = statement_path(folder, name).is_file()
+                except (ValueError, OSError):
+                    # 留待单题处理时报告，避免一个目录阻断整批。
+                    found = True
+                if found:
+                    dirs.remove(name)
     return index
 
 

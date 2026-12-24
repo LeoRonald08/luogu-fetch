@@ -1,0 +1,9 @@
+{
+  "statement": "{{pid}}.md",
+  "note": "note.md",
+  "source": "main.cpp",
+  "samples": "test",
+  "directories": [],
+  "templates": {},
+  "files": {}
+}

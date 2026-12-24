@@ -1,6 +1,6 @@
 # luogu-fetch
 
-用 Python 获取洛谷题目和官方题单，生成适合在 Obsidian 中阅读的 Markdown 题面、笔记和空白 C++ 源文件。支持导出样例、打开题解、跨题单复用题目目录，以及自动维护本地索引。
+用 Python 获取洛谷题目和官方题单，按自定义目录和模板生成适合在 Obsidian 中阅读的 Markdown 题面、笔记和源码文件。支持导出样例、打开题解、跨题单复用题目目录，以及自动维护本地索引。
 
 ## 快速开始
 
@@ -26,6 +26,25 @@ python3 Luogu/luogu.py P1001 -t
 同一道题在不同题单中通过相对软链接共享文件。脚本默认跳过已有题目，更新时会保留源码和笔记。生成的题目目录和 `Luogu/Lists.md` 默认由 Git 忽略。用 `-d` 指定其他目录时，请自行确认该目录的 Git 忽略规则。
 
 [完整使用说明](docs/洛谷题目获取脚本使用说明.md) · [洛谷练习区约定](Luogu/AGENTS.md)
+
+## 自定义目录和模板
+
+项目只提供一份[默认预设](default.json)。第一次自定义时，在仓库根目录复制一份个人配置。已有 `luogu.json` 时跳过此步。
+
+```bash
+cp -n default.json luogu.json
+```
+
+直接编辑 `luogu.json`，保存后下次运行自动读取。比如把 `"source": "main.cpp"` 改成 `"source": "src/main.cpp"`，新题的源码就会放到题号目录下的 `src/` 中。需要调整文件初始内容时，在 `templates` 字段指定[模板文件](examples/templates)。最外层目录始终使用题号，题面只允许在完整正文后追加内容。
+
+```bash
+# 使用个人配置
+python3 Luogu/luogu.py P1002 -t
+# 仅本次使用原始默认布局
+python3 Luogu/luogu.py P1003 -c default.json -t
+```
+
+个人配置和根目录的 `templates/` 默认由 Git 忽略。修改配置不会批量迁移旧题。详见[配置字段与更新规则](docs/洛谷题目获取脚本使用说明.md#自定义目录和模板)。
 
 ## 离线测试
 
