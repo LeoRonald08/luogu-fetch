@@ -10,3 +10,4 @@ __pycache__/
 !/test_lists.py
 !/luogu_tools/
 !/test_layout.py
+!/test_workspace.py

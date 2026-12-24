@@ -158,7 +158,7 @@ class LayoutTests(unittest.TestCase):
     def test_invalid_before_fetch(self):
         for data in [dict(note="../out.md"), dict(statement="/tmp/out.md"), dict(note="main.cpp"),
                      dict(files={"MAIN.CPP": None}), dict(files={"test/1.in": None}),
-                     dict(directories=["main.cpp/sub"]), dict(samples="."), dict(source="src\\out"),
+                     dict(directories=["main.cpp/sub"]), dict(samples="."), dict(source="src\\..\\out"),
                      dict(unknown=1), dict(note=None, templates={"note": "missing"}),
                      dict(statement=None), dict(files={"{{pid}}.md": None}), dict(source="{{name}}.py")]:
             with self.subTest(data=data):
