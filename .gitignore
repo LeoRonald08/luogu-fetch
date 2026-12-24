@@ -1,0 +1,10 @@
+.DS_Store
+.vscode/
+.idea/
+.obsidian/
+.venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,0 +1,11 @@
+__pycache__/
+.luogu/
+
+# 题目、笔记、软链接和个人 Lists.md 均只保存在本地。
+/*
+!/.gitignore
+!/AGENTS.md
+!/luogu.py
+!/test_luogu.py
+!/test_lists.py
+!/luogu_tools/
