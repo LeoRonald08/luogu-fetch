@@ -29,13 +29,22 @@ python3 Luogu/luogu.py P1001 -t
 
 ## 自定义目录和模板
 
+项目只提供一份[默认预设](default.json)。第一次自定义时，在仓库根目录复制一份个人配置。已有 `luogu.json` 时跳过此步。
+
 ```bash
-python3 Luogu/luogu.py P1002 -c examples/layout.json -t
+cp -n default.json luogu.json
 ```
 
-[示例配置](examples/layout.json) 将题面、笔记、源码和样例分别放入题号文件夹内的 `docs/`、`notes/`、`src/` 和 `tests/samples/`。在 [模板目录](examples/templates) 中可查看各文件的初始内容。
+直接编辑 `luogu.json`，保存后下次运行自动读取。比如把 `"source": "main.cpp"` 改成 `"source": "src/main.cpp"`，新题的源码就会放到题号目录下的 `src/` 中。需要调整文件初始内容时，在 `templates` 字段指定[模板文件](examples/templates)。最外层目录始终使用题号，题面只允许在完整正文后追加内容。
 
-只对本次获取应用配置时使用 `-c`。想长期使用自己的布局，可以在仓库根目录新建 `luogu.json`。省略配置时沿用默认布局。详见[配置字段与更新规则](docs/洛谷题目获取脚本使用说明.md#自定义目录和模板)。
+```bash
+# 使用个人配置
+python3 Luogu/luogu.py P1002 -t
+# 仅本次使用原始默认布局
+python3 Luogu/luogu.py P1003 -c default.json -t
+```
+
+个人配置和根目录的 `templates/` 默认由 Git 忽略。修改配置不会批量迁移旧题。详见[配置字段与更新规则](docs/洛谷题目获取脚本使用说明.md#自定义目录和模板)。
 
 ## 离线测试
 

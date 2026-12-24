@@ -31,7 +31,7 @@ def parse_args(argv):
         epilog="""示例
   python3 Luogu/luogu.py P1002，1003 -d "Luogu/练习 1"
   python3 Luogu/luogu.py https://www.luogu.com.cn/problem/P1001 -u -t
-  python3 Luogu/luogu.py P1002 -c examples/layout.json -t
+  python3 Luogu/luogu.py P1002 -c default.json -t
   python3 Luogu/luogu.py --list
   python3 Luogu/luogu.py -f 100 -t
   python3 Luogu/luogu.py https://www.luogu.com.cn/training/207
