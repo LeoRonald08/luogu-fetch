@@ -2,7 +2,7 @@
 
 [简体中文](洛谷题目获取脚本使用说明.md) · English · [Project home](../README.en.md) · [Entry point](../Luogu/luogu.py) · [Workspace conventions](luogu-conventions.en.md) · [Changelog](../CHANGELOG.en.md)
 
-[Options](#options) · [Problem IDs and destinations](#problem-ids-and-destinations) · [Workspace setup](#workspace-setup) · [Layouts and templates](#layouts-and-templates) · [Official training lists](#official-training-lists) · [Updates and samples](#updates-and-samples) · [Solutions](#solutions) · [Local index](#local-index) · [Exit codes and troubleshooting](#exit-codes-and-troubleshooting)
+[VS Code](#reading-and-editing-in-vs-code) · [Options](#options) · [Problem IDs and destinations](#problem-ids-and-destinations) · [Workspace setup](#workspace-setup) · [Layouts and templates](#layouts-and-templates) · [Official training lists](#official-training-lists) · [Updates and samples](#updates-and-samples) · [Solutions](#solutions) · [Local index](#local-index) · [Exit codes and troubleshooting](#exit-codes-and-troubleshooting)
 
 ## Quick start
 
@@ -43,10 +43,17 @@ python3 Luogu/luogu.py P1001 -t
 
 With the defaults, the third command creates `Luogu/P1001/` on the first fetch and exports official samples to `test/`. Existing problems are skipped by default. To add samples later, run `python3 Luogu/luogu.py P1001 -u -t`.
 
-> [!tip] Three ways to work with lists
+> **Three ways to work with lists**
+>
 > - `--list` retrieves the official training catalog online.
 > - `--check-list` checks the local `Lists.md` offline without writing files.
 > - `--sync-list` updates the local `Lists.md` and may look up missing metadata online.
+
+### Reading and editing in VS Code
+
+1. Open the tool root in VS Code. With the defaults, open `Luogu/P1001/P1001.md` directly or click the problem ID in the preview of `Luogu/Lists.md`. If you use a separate workspace, open `Lists.md` at its root.
+2. With the Markdown file active, press `Cmd+K` then `V` on macOS, or `Ctrl+K` then `V` on Windows or Linux, to open the [built-in preview to the side](https://code.visualstudio.com/docs/languages/markdown).
+3. Keep the statement preview open and edit `note.md` or `main.cpp` in the other pane. To record progress, edit `status` in the YAML at the top of the statement. Leave the checksum comment intact so the tool can detect manual edits.
 
 ## Options
 
@@ -168,7 +175,8 @@ The examples below assume the default workspace. For an external workspace, adju
 
 Relative `-d` paths start at the **current working directory**, even with `-w`. Missing parents are created as needed. From the tool root with the default workspace, `-d "练习 1"` points outside `Luogu/`. Including the ID in the parent can produce `P1001/P1001/`.
 
-> [!tip] Naming a topic folder
+> **Naming a topic folder**
+>
 > Inside `Luogu/`, choose names like `练习 1` or `[Week1]`. The scanner treats `Week1` as a problem ID because it starts with an ASCII letter, contains at least one digit, and uses only ASCII letters, digits, and underscores. It skips hidden directories and directory symlinks.
 
 ## Layouts and templates
@@ -322,7 +330,8 @@ The last command handles `P2392` before fetching list `112`, which includes that
 | Custom directory | With `-d`, problem folders go directly under that path. Multiple `-f` options share the same destination when used with one `-d` |
 | Problems shared across topics | The first fetch creates a real folder. Other lists use a relative symlink to it. If several real copies could be the target, the tool reports a conflict. Individual problem fetches never create symlinks |
 
-> [!warning] Symlinks share the same files
+> **Symlinks share the same files**
+>
 > For example, `[算法1-7 搜索]/P2392` points to `../[动态规划 1 动态规划的引入]/P2392`. Editing or deleting a file inside either folder affects the original. If the real folder moves, fetching the list again checks the links, reports broken ones, and preserves them. Verify the real path before making repairs.
 
 ## Updates and samples
@@ -354,14 +363,15 @@ python3 Luogu/luogu.py P2392 -u -d "Luogu/[动态规划 1 动态规划的引入]
 
 Updates preserve progress, manual tags, and note bodies. They fill in missing metadata, links, and files where identifiable. Verified difficulty may change. **Using `-u` on a whole training list can also update originals reached through symlinks.** Use `-d` to restrict updates to a directory and its descendants. With multiple real copies, point `-d` to the intended real parent.
 
-> [!tip] Where to put personal additions
+> **Where to put personal additions**
+>
 > Use the note file if enabled (default `note.md`), or append text after the `<!-- luogu:… -->` checksum comment at the end of the statement. Only a body verified as unmodified can be replaced automatically. If the tool reports “保留正文” (body preserved), compare it with the original. Metadata or links may still change.
 
 Samples are numbered in the order supplied by Luogu, preserving spaces and line breaks. If either file conflicts with a local file, the tool skips the entire pair and warns you. Custom test files are left in place.
 
 ## Solutions
 
-Click “查看题解” below the statement heading in Obsidian, or open a single problem’s solutions page from the terminal.
+In the VS Code Markdown preview, click “查看题解” below the statement heading to open the solutions page in your browser. You can also open it from the terminal.
 
 ```bash
 python3 Luogu/luogu.py P2392 -s

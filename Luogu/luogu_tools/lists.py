@@ -1,4 +1,4 @@
-"""扫描真实题目目录，检查或增量维护 Obsidian 的四列题单。"""
+"""扫描真实题目目录，检查或增量维护 Markdown 格式的四列题单。"""
 
 import csv
 import json

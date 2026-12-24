@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · English
 
-Fetch individual problems, batches of problems, and official training lists from Luogu. This Python tool creates Obsidian-friendly Markdown statements and notes alongside source files. It can export samples, open solutions in a browser, share problems across training lists, and maintain a local index.
+Fetch individual problems, batches of problems, and official training lists from Luogu. This Python tool creates Markdown statements and notes alongside source files. It can export samples, open solutions in a browser, share problems across training lists, and maintain a local index.
 
 [User guide](docs/usage.en.md) · [Workspace conventions](docs/luogu-conventions.en.md) · [Changelog](CHANGELOG.en.md)
 
@@ -31,7 +31,7 @@ $LASTEXITCODE
 
 The Windows examples assume the `py` launcher is available. They have not been verified on a Windows machine. Replace `python3` with `py -3` in the commands below. See [Windows paths and symlink permissions](docs/usage.en.md#windows-paths-and-symlink-permissions).
 
-With the defaults, open `Luogu/P1001/P1001.md` after the first download. In the same folder, use `note.md` for notes and `main.cpp` for code. Official samples go in `test/`.
+With the defaults, open `Luogu/P1001/P1001.md` in VS Code after the first download and read the statement in the [built-in Markdown preview](docs/usage.en.md#reading-and-editing-in-vs-code). In the same folder, use `note.md` for notes and `main.cpp` for code. Official samples go in `test/`.
 
 | Task | Command |
 |---|---|

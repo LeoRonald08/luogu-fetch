@@ -2,7 +2,7 @@
 
 简体中文 · [English](README.en.md)
 
-用 Python 获取洛谷单题、批量题目和官方题单，生成适合在 Obsidian 阅读的 Markdown 题面、笔记和源码文件。支持导出样例、打开题解、跨题单共享题目和维护本地索引。
+用 Python 获取洛谷单题、批量题目和官方题单，生成 Markdown 题面、笔记和源码文件。支持导出样例、打开题解、跨题单共享题目和维护本地索引。
 
 [使用说明](docs/洛谷题目获取脚本使用说明.md) · [练习区约定](Luogu/AGENTS.md) · [更新日志](CHANGELOG.md)
 
@@ -31,7 +31,7 @@ $LASTEXITCODE
 
 Windows 示例假设已安装 `py` 启动器，尚未经 Windows 实机验证。后续命令可将 `python3` 换为 `py -3`。参见 [Windows 路径和软链接权限](docs/洛谷题目获取脚本使用说明.md#windows-路径和软链接权限)。
 
-首次按默认配置获取后，打开 `Luogu/P1001/P1001.md` 阅读题面。同目录的 `note.md` 用于记录思路，`main.cpp` 用于编写代码，`test/` 存放官网样例。
+首次按默认配置获取后，在 VS Code 中打开 `Luogu/P1001/P1001.md`，用[内置 Markdown 预览](docs/洛谷题目获取脚本使用说明.md#在-vs-code-中阅读和编辑)阅读题面。同目录的 `note.md` 用于记录思路，`main.cpp` 用于编写代码，`test/` 存放官网样例。
 
 | 操作 | 命令 |
 |---|---|
